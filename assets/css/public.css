@@ -518,8 +518,31 @@
 .youtube-player { aspect-ratio: 16 / 9; margin-top: 26px; }
 .youtube-player iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
 
+.media-rich-text {
+  color: #334155;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.media-rich-text::after { content: ""; display: block; clear: both; }
+.media-rich-text p { margin: 0 0 1em; }
+.media-rich-text ul,
+.media-rich-text ol { margin: 0 0 1em; padding-left: 28px; }
+.media-rich-text a { color: var(--roxo); }
+.media-rich-text img { max-width: 100%; height: auto; }
+.media-rich-text table { width: 100%; border-collapse: collapse; }
+.media-rich-text th,
+.media-rich-text td { border: 1px solid #d1d5db; padding: 8px; }
+.media-rich-text .editor-image-float-left,
+.media-rich-text .editor-image-float-right { max-width: min(42%, 360px); height: auto; }
+.media-rich-text .editor-image-float-left { float: left; margin: 8px 24px 16px 0; }
+.media-rich-text .editor-image-float-right { float: right; margin: 8px 0 16px 24px; }
+.media-rich-text .editor-image-center { float: none; display: block; margin: 24px auto; }
+
 @media (max-width: 850px) {
   .midias-grid,
   .booktrailers-grid { grid-template-columns: 1fr; }
   .booktrailer-detalhe h1 { font-size: 34px; }
+  .media-rich-text .editor-image-float-left,
+  .media-rich-text .editor-image-float-right { float: none; display: block; max-width: 100%; margin: 20px auto; }
 }

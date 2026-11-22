@@ -6,10 +6,10 @@ function tinyDisponivel() {
   return typeof window.tinymce !== "undefined";
 }
 
-function getEditor() {
+function getEditor(id = EDITOR_ID) {
   if (!tinyDisponivel()) return null;
 
-  return window.tinymce.get(EDITOR_ID);
+  return window.tinymce.get(id);
 }
 
 function normalizarConteudo(html) {
@@ -102,6 +102,16 @@ export function getConteudoEditor() {
   return normalizarConteudo(document.getElementById(EDITOR_ID)?.value || "");
 }
 
+export function getConteudoEditorCampo(id) {
+  const editor = getEditor(id);
+
+  if (editor) {
+    return normalizarConteudo(editor.getContent());
+  }
+
+  return normalizarConteudo(document.getElementById(id)?.value || "");
+}
+
 export function setConteudoEditor(html = "") {
   const editor = getEditor();
 
@@ -117,8 +127,8 @@ export function setConteudoEditor(html = "") {
   }
 }
 
-export function iniciarEditor({ onPreview } = {}) {
-  const area = document.getElementById(EDITOR_ID);
+export function iniciarEditorCampo({ id = EDITOR_ID, height = 620, onPreview } = {}) {
+  const area = document.getElementById(id);
 
   if (!area) return;
 
@@ -133,15 +143,15 @@ export function iniciarEditor({ onPreview } = {}) {
     return;
   }
 
-  const editorExistente = getEditor();
+  const editorExistente = getEditor(id);
 
   if (editorExistente) {
     editorExistente.remove();
   }
 
   window.tinymce.init({
-    selector: `#${EDITOR_ID}`,
-    height: 620,
+    selector: `#${id}`,
+    height,
     menubar: "file edit insert view format table tools help",
     plugins: [
       "advlist",
@@ -272,4 +282,8 @@ export function iniciarEditor({ onPreview } = {}) {
       });
     }
   });
+}
+
+export function iniciarEditor({ onPreview } = {}) {
+  iniciarEditorCampo({ id: EDITOR_ID, height: 620, onPreview });
 }

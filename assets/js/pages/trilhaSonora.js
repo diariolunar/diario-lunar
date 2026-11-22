@@ -372,9 +372,9 @@ async function carregarTrilhaSonora() {
         ${
           audio.descricao
             ? `
-              <p class="trilha-descricao">
+              <div class="trilha-descricao media-rich-text">
                 ${audio.descricao}
-              </p>
+              </div>
             `
             : ""
         }

@@ -21,7 +21,7 @@ async function carregar() {
   container.innerHTML = `<a class="btn" href="/booktrailers.html">← Voltar para BookTrailers</a>
     <article class="booktrailer-detalhe">
       <img class="booktrailer-banner" src="${escapar(item.banner || "/assets/images/footer.png")}" alt="${escapar(item.titulo)}">
-      <p class="arquivo-lunar-kicker">✦ BookTrailer</p><h1>${escapar(item.titulo || "Sem título")}</h1><p>${escapar(item.descricao || "")}</p>
+      <p class="arquivo-lunar-kicker">✦ BookTrailer</p><h1>${escapar(item.titulo || "Sem título")}</h1><div class="media-rich-text">${item.descricao || ""}</div>
       ${video ? `<div class="youtube-player"><iframe src="https://www.youtube.com/embed/${video}" title="${escapar(item.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>` : '<p>Vídeo do YouTube não informado ou inválido.</p>'}
     </article>`;
 }

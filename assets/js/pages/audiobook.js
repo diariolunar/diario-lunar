@@ -372,9 +372,9 @@ async function carregarAudiobook() {
         ${
           audio.descricao
             ? `
-              <p class="audiobook-descricao">
+              <div class="audiobook-descricao media-rich-text">
                 ${audio.descricao}
-              </p>
+              </div>
             `
             : ""
         }

@@ -13,6 +13,7 @@ import {
 import {
   uploadArquivo
 } from "../utils/upload.js";
+import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
 
 let capaArquivo = null;
 let capaUrlAtual = "";
@@ -101,7 +102,7 @@ function montarDadosTrilhaSonora(status) {
     titulo: document.getElementById("tituloTrilhaSonora").value.trim(),
     autor: document.getElementById("autorTrilhaSonora").value.trim(),
     produtor: document.getElementById("produtorTrilhaSonora").value.trim(),
-    descricao: document.getElementById("descricaoTrilhaSonora").value.trim(),
+    descricao: getConteudoEditorCampo("descricaoTrilhaSonora"),
     categoria: document.getElementById("categoriaTrilhaSonora").value.trim() || "Trilha Sonora",
     capa: capaUrlAtual,
     audioUrl: document.getElementById("audioTrilhaSonora").value.trim(),
@@ -263,6 +264,7 @@ export async function renderFormularioTrilhaSonora(
   setTimeout(() => {
     iniciarUploadCapaTrilhaSonora();
     iniciarBotoesFormulario(trilhaAtual, onFinalizar);
+    iniciarEditorCampo({ id: "descricaoTrilhaSonora", height: 420 });
   }, 80);
 
   return `

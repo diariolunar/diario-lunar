@@ -1,10 +1,12 @@
 import { db } from "../config/firebase.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
 import { uploadArquivo } from "../utils/upload.js";
+import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
 
 let bannerArquivo = null;
 let bannerUrl = "";
 function escapar(valor) { return String(valor || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"); }
+function textoPlano(html) { const area = document.createElement("div"); area.innerHTML = html || ""; return area.textContent || ""; }
 function dataInput(data) { try { return (data?.toDate ? data.toDate() : new Date(data)).toISOString().slice(0, 10); } catch { return ""; } }
 function linkYoutubeValido(url) { try { const host = new URL(url).hostname.replace(/^www\./, ""); return host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be"; } catch { return false; } }
 
@@ -16,7 +18,7 @@ function iniciarFormulario(atual, onFinalizar) {
   input.onchange = () => { bannerArquivo = input.files[0] || null; if (bannerArquivo) { document.getElementById("previewBannerBooktrailer").src = URL.createObjectURL(bannerArquivo); document.getElementById("previewBannerBooktrailer").hidden = false; } };
   const salvar = async (status) => {
     const titulo = document.getElementById("tituloBooktrailer").value.trim();
-    const descricao = document.getElementById("descricaoBooktrailer").value.trim();
+    const descricao = getConteudoEditorCampo("descricaoBooktrailer");
     const youtubeUrl = document.getElementById("youtubeBooktrailer").value.trim();
     if (!titulo || (status === "publicado" && (!descricao || (!bannerUrl && !bannerArquivo) || !linkYoutubeValido(youtubeUrl)))) { alert("Preencha título, descrição, banner e um link válido do YouTube para publicar."); return; }
     if (bannerArquivo) bannerUrl = await uploadArquivo(bannerArquivo, "banners-booktrailers");
@@ -30,7 +32,10 @@ function iniciarFormulario(atual, onFinalizar) {
 }
 
 export async function renderFormularioBooktrailer(atual = null, onFinalizar) {
-  bannerArquivo = null; bannerUrl = atual?.banner || ""; setTimeout(() => iniciarFormulario(atual, onFinalizar), 0);
+  bannerArquivo = null; bannerUrl = atual?.banner || ""; setTimeout(() => {
+    iniciarFormulario(atual, onFinalizar);
+    iniciarEditorCampo({ id: "descricaoBooktrailer", height: 420 });
+  }, 0);
   return `<div class="admin-card"><div class="admin-header-flex"><div><h1>${atual ? "Editar" : "Novo"} BookTrailer</h1><p>Cadastre um banner horizontal e o vídeo do YouTube.</p></div><div class="editor-actions-top"><button class="btn" id="cancelarBooktrailer">Cancelar</button><button class="btn" id="salvarRascunhoBooktrailer">Salvar Rascunho</button><button class="btn btn-gradient" id="publicarBooktrailer">Publicar</button></div></div>
     <div class="form-grid"><div class="form-group"><label>Título</label><input id="tituloBooktrailer" value="${escapar(atual?.titulo)}"></div><div class="form-group"><label>Data</label><input id="dataBooktrailer" type="date" value="${dataInput(atual?.data || new Date())}"></div></div>
     <div class="form-group"><label>Descrição</label><textarea id="descricaoBooktrailer" class="admin-textarea">${escapar(atual?.descricao)}</textarea></div>
@@ -60,5 +65,5 @@ export async function renderListarBooktrailers(onEditar, onReload) {
       }
     });
   }, 0);
-  return `<div class="admin-card"><h1>BookTrailers</h1><p>Gerencie vídeos publicados e em rascunho.</p><div class="materias-admin-grid">${lista.length ? lista.map((item) => `<div class="materia-card-admin"><img src="${escapar(item.banner || "/assets/images/footer.png")}"><div class="materia-admin-info"><small>${item.status === "publicado" ? "Publicado" : "Rascunho"}</small><h3>${escapar(item.titulo || "Sem título")}</h3><p>${escapar(item.descricao || "")}</p></div><div class="materia-admin-actions"><button class="btn-editar" data-editar-booktrailer="${item.id}">Editar</button><button class="btn-editar" data-status-booktrailer="${item.id}" data-novo-status="${item.status === "publicado" ? "rascunho" : "publicado"}">${item.status === "publicado" ? "Despublicar" : "Publicar"}</button><button class="btn-excluir" data-excluir-booktrailer="${item.id}">Excluir</button></div></div>`).join("") : "<p>Nenhum BookTrailer cadastrado.</p>"}</div></div>`;
+  return `<div class="admin-card"><h1>BookTrailers</h1><p>Gerencie vídeos publicados e em rascunho.</p><div class="materias-admin-grid">${lista.length ? lista.map((item) => `<div class="materia-card-admin"><img src="${escapar(item.banner || "/assets/images/footer.png")}"><div class="materia-admin-info"><small>${item.status === "publicado" ? "Publicado" : "Rascunho"}</small><h3>${escapar(item.titulo || "Sem título")}</h3><p>${escapar(textoPlano(item.descricao))}</p></div><div class="materia-admin-actions"><button class="btn-editar" data-editar-booktrailer="${item.id}">Editar</button><button class="btn-editar" data-status-booktrailer="${item.id}" data-novo-status="${item.status === "publicado" ? "rascunho" : "publicado"}">${item.status === "publicado" ? "Despublicar" : "Publicar"}</button><button class="btn-excluir" data-excluir-booktrailer="${item.id}">Excluir</button></div></div>`).join("") : "<p>Nenhum BookTrailer cadastrado.</p>"}</div></div>`;
 }

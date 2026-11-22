@@ -13,6 +13,7 @@ import {
 import {
   uploadArquivo
 } from "../utils/upload.js";
+import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
 
 let capaArquivo = null;
 let capaUrlAtual = "";
@@ -101,7 +102,7 @@ function montarDadosAudiobook(status) {
     titulo: document.getElementById("tituloAudiobook").value.trim(),
     autor: document.getElementById("autorAudiobook").value.trim(),
     narrador: document.getElementById("narradorAudiobook").value.trim(),
-    descricao: document.getElementById("descricaoAudiobook").value.trim(),
+    descricao: getConteudoEditorCampo("descricaoAudiobook"),
     categoria: document.getElementById("categoriaAudiobook").value.trim() || "Audiobook",
     capa: capaUrlAtual,
     audioUrl: document.getElementById("audioAudiobook").value.trim(),
@@ -263,6 +264,7 @@ export async function renderFormularioAudiobook(
   setTimeout(() => {
     iniciarUploadCapaAudiobook();
     iniciarBotoesFormulario(audiobookAtual, onFinalizar);
+    iniciarEditorCampo({ id: "descricaoAudiobook", height: 420 });
   }, 80);
 
   return `

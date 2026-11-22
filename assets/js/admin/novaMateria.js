@@ -2,7 +2,7 @@
   getConteudoEditor,
   iniciarEditor,
   setConteudoEditor
-} from "./editorMateria.js?v=4";
+} from "./editorMateria.js?v=5";
 
 import {
   criarPost,

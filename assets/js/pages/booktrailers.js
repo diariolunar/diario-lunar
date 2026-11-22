@@ -9,6 +9,7 @@ const container = document.getElementById("booktrailers");
 
 function dataMs(item) { return item.data?.toDate ? item.data.toDate().getTime() : new Date(item.data || 0).getTime(); }
 function escapar(valor) { return String(valor || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"); }
+function textoPlano(html) { const area = document.createElement("div"); area.innerHTML = html || ""; return area.textContent || ""; }
 
 async function carregar() {
   try {
@@ -19,7 +20,7 @@ async function carregar() {
     container.innerHTML = itens.length ? itens.map((item) => `
       <a class="booktrailer-card" href="/booktrailer.html?id=${encodeURIComponent(item.id)}">
         <img src="${escapar(item.banner || "/assets/images/footer.png")}" alt="${escapar(item.titulo || "BookTrailer")}" loading="lazy" onerror="this.src='/assets/images/footer.png'">
-        <div><small>BOOKTRAILER</small><h2>${escapar(item.titulo || "Sem título")}</h2><p>${escapar(item.descricao || "")}</p></div>
+        <div><small>BOOKTRAILER</small><h2>${escapar(item.titulo || "Sem título")}</h2><p>${escapar(textoPlano(item.descricao))}</p></div>
       </a>`).join("") : '<div class="empty-state"><h2>Nenhum booktrailer publicado ainda</h2></div>';
   } catch (error) { container.innerHTML = `<div class="empty-state"><h2>Erro ao carregar booktrailers</h2><p>${escapar(error.message)}</p></div>`; }
 }
