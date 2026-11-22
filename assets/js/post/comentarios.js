@@ -49,16 +49,20 @@ function escaparHtml(valor) {
   return div.innerHTML;
 }
 
-async function comentar(postId) {
+function referenciaPublicacao(postId, opcoes = {}) {
+  return doc(db, opcoes.colecao || "posts", opcoes.idDocumento || postId);
+}
+
+async function comentar(postId, opcoes = {}) {
   const usuario = pegarUsuario();
 
   if (!usuario) return;
 
-  const postRef = doc(db, "posts", postId);
+  const postRef = referenciaPublicacao(postId, opcoes);
   const postSnap = await getDoc(postRef);
 
   if (!postSnap.exists() || !postEstaPublico(postSnap.data())) {
-    alert("Essa matéria não está disponível para comentários.");
+    alert(`Essa ${opcoes.nome || "matéria"} não está disponível para comentários.`);
     return;
   }
 
@@ -71,6 +75,7 @@ async function comentar(postId) {
 
   await addDoc(collection(db, "comentarios"), {
     postId: postId,
+    tipo: opcoes.tipo || "post",
     usuario: usuario,
     texto: texto,
     curtidasPor: [],
@@ -251,7 +256,7 @@ async function curtirComentario(comentarioId, postId) {
   await carregarComentarios(postId);
 }
 
-async function responderComentario(comentarioId, texto, postId) {
+async function responderComentario(comentarioId, texto, postId, opcoes = {}) {
   const usuario = pegarUsuario();
   if (!usuario) return;
 
@@ -263,7 +268,7 @@ async function responderComentario(comentarioId, texto, postId) {
   }
 
   const [postSnap, comentarioSnap] = await Promise.all([
-    getDoc(doc(db, "posts", postId)),
+    getDoc(referenciaPublicacao(postId, opcoes)),
     getDoc(doc(db, "comentarios", comentarioId))
   ]);
 
@@ -279,6 +284,7 @@ async function responderComentario(comentarioId, texto, postId) {
 
   await addDoc(collection(db, "comentarios"), {
     postId,
+    tipo: opcoes.tipo || "post",
     parentId: comentarioId,
     usuario,
     texto: resposta,
@@ -290,7 +296,7 @@ async function responderComentario(comentarioId, texto, postId) {
   await carregarComentarios(postId);
 }
 
-export function iniciarComentarios(postId) {
+export function iniciarComentarios(postId, opcoes = {}) {
   const inputUsuario = document.getElementById("usuarioWattpad");
   const usuarioSalvo = localStorage.getItem("usuarioWattpad");
 
@@ -319,7 +325,7 @@ export function iniciarComentarios(postId) {
   };
 
   document.getElementById("comentarBtn").onclick = () => {
-    comentar(postId);
+    comentar(postId, opcoes);
   };
 
   const listaComentarios = document.getElementById("listaComentarios");
@@ -410,7 +416,8 @@ export function iniciarComentarios(postId) {
       await responderComentario(
         form.dataset.formResposta,
         form.querySelector("[data-resposta-texto]").value,
-        postId
+        postId,
+        opcoes
       );
     } catch (error) {
       console.error(error);

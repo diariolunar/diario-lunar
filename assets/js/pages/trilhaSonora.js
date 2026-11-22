@@ -17,6 +17,11 @@ import {
 import { renderNavbar } from "../components/navbar.js";
 import { renderFooter } from "../components/footer.js";
 import { compartilharConteudo } from "../utils/share.js";
+import { iniciarCurtidas } from "../post/curtidas.js?v=2";
+import { iniciarComentarios } from "../post/comentarios.js?v=3";
+import { instalarModaisGlobais } from "../utils/modal.js";
+
+instalarModaisGlobais();
 
 document.getElementById("navbar").innerHTML = renderNavbar();
 document.getElementById("footer").innerHTML = renderFooter();
@@ -383,42 +388,23 @@ async function carregarTrilhaSonora() {
           ${montarPlayer(audio.audioUrl || audio.linkAudio || "")}
         </div>
 
-        <div class="post-actions">
-          <button id="curtirTrilhaSonoraBtn" class="btn">
-            🤍 Curtir
-          </button>
-
-          <span>
-            💜 <b id="curtidasTrilhaSonora">${audio.curtidas || 0}</b> curtida(s)
-          </span>
-        </div>
-
       </div>
 
     </section>
 
-    <section class="card comentarios-box">
-      <h2>Comentários</h2>
+    <section class="interaction-box">
+      <h3>Interação Lunar</h3>
+      <input id="usuarioWattpad" placeholder="Seu usuário do Wattpad">
+      <button id="salvarUsuarioBtn" class="btn">Salvar usuário</button>
+      <br><br>
+      <button id="curtirBtn" class="btn">❤️ Curtir (<span id="curtidas">${audio.curtidas || 0}</span>)</button>
+    </section>
 
-      <div class="comentario-form">
-        <input
-          id="comentarioUsuario"
-          type="text"
-          placeholder="Seu nome/user"
-        >
-
-        <input
-          id="comentarioTexto"
-          type="text"
-          placeholder="Escreva seu comentário"
-        >
-
-        <button id="enviarComentarioTrilhaSonoraBtn" class="btn btn-gradient">
-          Enviar comentário
-        </button>
-      </div>
-
-      <div id="comentariosTrilhaSonoraLista" class="comentarios-lista"></div>
+    <section class="interaction-box">
+      <h3>Comentários</h3>
+      <textarea id="comentarioInput" maxlength="1000" placeholder="Escreva um comentário..."></textarea>
+      <button id="comentarBtn" class="btn">Comentar</button>
+      <div id="listaComentarios"></div>
     </section>
 
     <style>
@@ -592,9 +578,6 @@ async function carregarTrilhaSonora() {
     </style>
   `;
 
-  document.getElementById("enviarComentarioTrilhaSonoraBtn").onclick =
-    enviarComentario;
-
   document.getElementById("compartilharTrilhaSonoraBtn").onclick = () => {
     compartilharConteudo({
       titulo: audio.titulo || "Trilha Sonora do Diário Lunar",
@@ -602,14 +585,15 @@ async function carregarTrilhaSonora() {
     });
   };
 
-  const usuarioSalvo = localStorage.getItem("usuarioWattpad");
-
-  if (usuarioSalvo) {
-    document.getElementById("comentarioUsuario").value = usuarioSalvo;
-  }
-
-  await iniciarCurtida(audio);
-  await carregarComentarios();
+  const postId = `trilha_${trilhaId}`;
+  const opcoes = {
+    colecao: "trilhasSonoras",
+    idDocumento: trilhaId,
+    tipo: "trilha",
+    nome: "publicação"
+  };
+  await iniciarCurtidas(postId, opcoes);
+  iniciarComentarios(postId, opcoes);
 }
 
 carregarTrilhaSonora();

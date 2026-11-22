@@ -74,8 +74,8 @@ async function usuarioJaCurtiu(postId, usuario) {
   return likeSnap.exists();
 }
 
-async function atualizarContador(postId) {
-  const postRef = doc(db, "posts", postId);
+async function atualizarContador(postId, opcoes = {}) {
+  const postRef = doc(db, opcoes.colecao || "posts", opcoes.idDocumento || postId);
   const postSnap = await getDoc(postRef);
 
   if (!postSnap.exists()) return;
@@ -103,7 +103,7 @@ async function atualizarEstadoUsuarioAtual(postId) {
   return curtido;
 }
 
-export async function iniciarCurtidas(postId) {
+export async function iniciarCurtidas(postId, opcoes = {}) {
   if (!postId) return;
 
   const botao = buscarBotaoCurtir();
@@ -117,7 +117,7 @@ export async function iniciarCurtidas(postId) {
 
   let curtido = await atualizarEstadoUsuarioAtual(postId);
 
-  await atualizarContador(postId);
+  await atualizarContador(postId, opcoes);
 
   const inputUsuario = document.getElementById("usuarioWattpad");
 
@@ -139,13 +139,13 @@ export async function iniciarCurtidas(postId) {
     botao.disabled = true;
 
     const likeRef = doc(db, "likes", getLikeId(postId, usuario));
-    const postRef = doc(db, "posts", postId);
+    const postRef = doc(db, opcoes.colecao || "posts", opcoes.idDocumento || postId);
 
     try {
       const postSnap = await getDoc(postRef);
 
       if (!postSnap.exists() || !postEstaPublico(postSnap.data())) {
-        alert("Essa matéria não está disponível para curtidas.");
+        alert(`Essa ${opcoes.nome || "matéria"} não está disponível para curtidas.`);
         botao.disabled = false;
         return;
       }
@@ -165,7 +165,7 @@ export async function iniciarCurtidas(postId) {
         await setDoc(likeRef, {
           postId,
           usuario,
-          tipo: "post",
+          tipo: opcoes.tipo || "post",
           data: new Date()
         });
 
@@ -177,7 +177,7 @@ export async function iniciarCurtidas(postId) {
       }
 
       atualizarVisualBotao(botao, curtido);
-      await atualizarContador(postId);
+      await atualizarContador(postId, opcoes);
 
     } catch (error) {
       console.error(error);

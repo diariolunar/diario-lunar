@@ -4,7 +4,7 @@ import { renderNovaMateria } from "./novaMateria.js?v=5";
 import { renderListarMaterias } from "./listarMaterias.js";
 import { renderCadastrarAdm } from "./cadastrarAdm.js";
 import { renderGerenciarAdms } from "./gerenciarAdms.js?v=2";
-import { renderComentariosAdmin } from "./comentariosAdmin.js?v=2";
+import { renderComentariosAdmin } from "./comentariosAdmin.js?v=3";
 import { renderRevisarMateria } from "./revisarMateria.js";
 import { renderEditarPerfil } from "./profile/editarPerfil.js";
 import { renderRelatoriosAdmin } from "./relatoriosAdmin.js?v=4";
@@ -18,7 +18,7 @@ import {
   renderListarAudiobooks
 } from "./audiobooksAdmin.js?v=2";
 import { buscarTrilhaSonora, renderFormularioTrilhaSonora, renderListarTrilhasSonoras } from "./trilhasSonorasAdmin.js?v=2";
-import { buscarBooktrailer, renderFormularioBooktrailer, renderListarBooktrailers } from "./booktrailersAdmin.js?v=2";
+import { buscarBooktrailer, renderFormularioBooktrailer, renderListarBooktrailers } from "./booktrailersAdmin.js?v=3";
 
 import {
   buscarPost,

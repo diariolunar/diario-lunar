@@ -24,6 +24,7 @@ let curtidasGlobais = [];
 let postsGlobais = [];
 let audiobooksGlobais = [];
 let trilhasGlobais = [];
+let booktrailersGlobais = [];
 
 function escaparHtml(valor) {
   const div = document.createElement("div");
@@ -110,6 +111,11 @@ async function listarTrilhasComentarios() {
   return snap.docs.map((item) => ({ id: item.id, ...item.data() }));
 }
 
+async function listarBooktrailersComentarios() {
+  const snap = await getDocs(collection(db, "booktrailers"));
+  return snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+}
+
 function getConteudoComentario(comentario) {
   if (comentario.tipo === "audiobook" || comentario.postId?.startsWith("audiobook_")) {
     const audiobookId = comentario.audiobookId || comentario.postId.replace("audiobook_", "");
@@ -128,6 +134,16 @@ function getConteudoComentario(comentario) {
     return {
       tipo: "Trilha sonora",
       titulo: trilha?.titulo || "Trilha sonora não encontrada"
+    };
+  }
+
+  if (comentario.tipo === "booktrailer" || comentario.postId?.startsWith("booktrailer_")) {
+    const booktrailerId = comentario.postId.replace("booktrailer_", "");
+    const booktrailer = booktrailersGlobais.find((item) => item.id === booktrailerId);
+
+    return {
+      tipo: "BookTrailer",
+      titulo: booktrailer?.titulo || "BookTrailer não encontrado"
     };
   }
 
@@ -469,6 +485,7 @@ export async function renderComentariosAdmin(onReload) {
   postsGlobais = await listarPosts();
   audiobooksGlobais = await listarAudiobooksComentarios();
   trilhasGlobais = await listarTrilhasComentarios();
+  booktrailersGlobais = await listarBooktrailersComentarios();
 
   comentariosGlobais.sort((a, b) => {
     const dataA = getDataComentario(a)?.getTime() || 0;

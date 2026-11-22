@@ -566,7 +566,7 @@
 
 .booktrailer-admin-preview {
   max-height: none;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 16 / 9;
 }
 
 .permissions-grid {
