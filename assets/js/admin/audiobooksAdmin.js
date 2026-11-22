@@ -14,6 +14,7 @@ import {
   uploadArquivo
 } from "../utils/upload.js";
 import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 let capaArquivo = null;
 let capaUrlAtual = "";
@@ -584,6 +585,12 @@ export async function renderListarAudiobooks(onEditar, onReload) {
 
   setTimeout(() => {
     iniciarAcoesLista(onEditar, onReload);
+    ativarBuscaPorTitulo({
+      inputId: "buscaAudiobooksAdmin",
+      containerId: "listaAudiobooksAdmin",
+      cardSelector: ".materia-card-admin",
+      resultadoId: "resultadoBuscaAudiobooksAdmin"
+    });
   }, 80);
 
   return `
@@ -599,7 +606,12 @@ export async function renderListarAudiobooks(onEditar, onReload) {
         </div>
       </div>
 
-      <div class="materias-admin-grid">
+      <div class="admin-list-search">
+        <input id="buscaAudiobooksAdmin" type="search" placeholder="Buscar por título...">
+      </div>
+      <p id="resultadoBuscaAudiobooksAdmin" class="admin-search-result"></p>
+
+      <div class="materias-admin-grid" id="listaAudiobooksAdmin">
         ${
           lista.length
             ? lista.map(criarCardAudiobookAdmin).join("")

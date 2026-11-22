@@ -7,6 +7,7 @@ import {
 
 import { renderNavbar } from "../components/navbar.js";
 import { renderFooter } from "../components/footer.js";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 document.getElementById("navbar").innerHTML = renderNavbar();
 document.getElementById("footer").innerHTML = renderFooter();
@@ -245,6 +246,14 @@ async function carregarAudiobooks() {
 
       </style>
     `;
+
+    ativarBuscaPorTitulo({
+      inputId: "buscaAudiobooks",
+      containerId: "audiobooks",
+      cardSelector: ".audiobook-card",
+      tituloSelector: ".audiobook-title",
+      resultadoId: "resultadoBuscaAudiobooks"
+    });
 
   } catch (error) {
     console.error(error);

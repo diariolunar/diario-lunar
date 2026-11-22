@@ -569,6 +569,27 @@
   aspect-ratio: 16 / 9;
 }
 
+.admin-list-search {
+  max-width: 620px;
+  margin: 24px 0 0;
+}
+
+.admin-list-search input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  font: inherit;
+}
+
+.admin-search-result {
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: #64748b;
+}
+
 .permissions-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

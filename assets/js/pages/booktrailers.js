@@ -2,6 +2,7 @@ import { db } from "../config/firebase.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
 import { renderNavbar } from "../components/navbar.js";
 import { renderFooter } from "../components/footer.js";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 document.getElementById("navbar").innerHTML = renderNavbar();
 document.getElementById("footer").innerHTML = renderFooter();
@@ -22,6 +23,13 @@ async function carregar() {
         <img src="${escapar(item.banner || "/assets/images/footer.png")}" alt="${escapar(item.titulo || "BookTrailer")}" loading="lazy" onerror="this.src='/assets/images/footer.png'">
         <div><h2>${escapar(item.titulo || "Sem título")}</h2><p><b>Autor:</b> ${escapar(item.autor || "Não informado")}</p></div>
       </a>`).join("") : '<div class="empty-state"><h2>Nenhum booktrailer publicado ainda</h2></div>';
+    ativarBuscaPorTitulo({
+      inputId: "buscaBooktrailers",
+      containerId: "booktrailers",
+      cardSelector: ".booktrailer-card",
+      tituloSelector: "h2",
+      resultadoId: "resultadoBuscaBooktrailers"
+    });
   } catch (error) { container.innerHTML = `<div class="empty-state"><h2>Erro ao carregar booktrailers</h2><p>${escapar(error.message)}</p></div>`; }
 }
 carregar();

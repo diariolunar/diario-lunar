@@ -14,6 +14,7 @@ import {
   uploadArquivo
 } from "../utils/upload.js";
 import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 let capaArquivo = null;
 let capaUrlAtual = "";
@@ -584,6 +585,12 @@ export async function renderListarTrilhasSonoras(onEditar, onReload) {
 
   setTimeout(() => {
     iniciarAcoesLista(onEditar, onReload);
+    ativarBuscaPorTitulo({
+      inputId: "buscaTrilhasAdmin",
+      containerId: "listaTrilhasAdmin",
+      cardSelector: ".materia-card-admin",
+      resultadoId: "resultadoBuscaTrilhasAdmin"
+    });
   }, 80);
 
   return `
@@ -599,7 +606,12 @@ export async function renderListarTrilhasSonoras(onEditar, onReload) {
         </div>
       </div>
 
-      <div class="materias-admin-grid">
+      <div class="admin-list-search">
+        <input id="buscaTrilhasAdmin" type="search" placeholder="Buscar por título...">
+      </div>
+      <p id="resultadoBuscaTrilhasAdmin" class="admin-search-result"></p>
+
+      <div class="materias-admin-grid" id="listaTrilhasAdmin">
         ${
           lista.length
             ? lista.map(criarCardTrilhaSonoraAdmin).join("")

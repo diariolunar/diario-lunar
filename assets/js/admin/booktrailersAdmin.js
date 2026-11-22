@@ -2,12 +2,14 @@ import { db } from "../config/firebase.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
 import { uploadArquivo } from "../utils/upload.js";
 import { getConteudoEditorCampo, iniciarEditorCampo } from "./editorMateria.js?v=5";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 let bannerArquivo = null;
 let bannerUrl = "";
 function escapar(valor) { return String(valor || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"); }
 function textoPlano(html) { const area = document.createElement("div"); area.innerHTML = html || ""; return area.textContent || ""; }
 function dataInput(data) { try { return (data?.toDate ? data.toDate() : new Date(data)).toISOString().slice(0, 10); } catch { return ""; } }
+function dataMs(data) { try { return (data?.toDate ? data.toDate() : new Date(data || 0)).getTime(); } catch { return 0; } }
 function linkYoutubeValido(url) { try { const host = new URL(url).hostname.replace(/^www\./, ""); return host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be"; } catch { return false; } }
 
 export async function buscarBooktrailer(id) { const snap = await getDoc(doc(db, "booktrailers", id)); return snap.exists() ? { id: snap.id, ...snap.data() } : null; }
@@ -46,7 +48,9 @@ export async function renderFormularioBooktrailer(atual = null, onFinalizar) {
 
 export async function renderListarBooktrailers(onEditar, onReload) {
   const snap = await getDocs(collection(db, "booktrailers"));
-  const lista = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+  const lista = snap.docs
+    .map((item) => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => dataMs(b.data) - dataMs(a.data));
   setTimeout(() => {
     document.querySelectorAll("[data-editar-booktrailer]").forEach((botao) => botao.onclick = async () => onEditar(await buscarBooktrailer(botao.dataset.editarBooktrailer)));
     document.querySelectorAll("[data-status-booktrailer]").forEach((botao) => botao.onclick = async () => {
@@ -65,6 +69,12 @@ export async function renderListarBooktrailers(onEditar, onReload) {
         await onReload();
       }
     });
+    ativarBuscaPorTitulo({
+      inputId: "buscaBooktrailersAdmin",
+      containerId: "listaBooktrailersAdmin",
+      cardSelector: ".materia-card-admin",
+      resultadoId: "resultadoBuscaBooktrailersAdmin"
+    });
   }, 0);
-  return `<div class="admin-card"><h1>BookTrailers</h1><p>Gerencie vídeos publicados e em rascunho.</p><div class="materias-admin-grid">${lista.length ? lista.map((item) => `<div class="materia-card-admin"><img src="${escapar(item.banner || "/assets/images/footer.png")}"><div class="materia-admin-info"><small>${item.status === "publicado" ? "Publicado" : "Rascunho"}</small><h3>${escapar(item.titulo || "Sem título")}</h3><p><b>Autor:</b> ${escapar(item.autor || "Não informado")}</p><p>${escapar(textoPlano(item.descricao))}</p></div><div class="materia-admin-actions"><button class="btn-editar" data-editar-booktrailer="${item.id}">Editar</button><button class="btn-editar" data-status-booktrailer="${item.id}" data-novo-status="${item.status === "publicado" ? "rascunho" : "publicado"}">${item.status === "publicado" ? "Despublicar" : "Publicar"}</button><button class="btn-excluir" data-excluir-booktrailer="${item.id}">Excluir</button></div></div>`).join("") : "<p>Nenhum BookTrailer cadastrado.</p>"}</div></div>`;
+  return `<div class="admin-card"><h1>BookTrailers</h1><p>Gerencie vídeos publicados e em rascunho.</p><div class="admin-list-search"><input id="buscaBooktrailersAdmin" type="search" placeholder="Buscar por título..."></div><p id="resultadoBuscaBooktrailersAdmin" class="admin-search-result"></p><div class="materias-admin-grid" id="listaBooktrailersAdmin">${lista.length ? lista.map((item) => `<div class="materia-card-admin"><img src="${escapar(item.banner || "/assets/images/footer.png")}"><div class="materia-admin-info"><small>${item.status === "publicado" ? "Publicado" : "Rascunho"}</small><h3>${escapar(item.titulo || "Sem título")}</h3><p><b>Autor:</b> ${escapar(item.autor || "Não informado")}</p><p>${escapar(textoPlano(item.descricao))}</p></div><div class="materia-admin-actions"><button class="btn-editar" data-editar-booktrailer="${item.id}">Editar</button><button class="btn-editar" data-status-booktrailer="${item.id}" data-novo-status="${item.status === "publicado" ? "rascunho" : "publicado"}">${item.status === "publicado" ? "Despublicar" : "Publicar"}</button><button class="btn-excluir" data-excluir-booktrailer="${item.id}">Excluir</button></div></div>`).join("") : "<p>Nenhum BookTrailer cadastrado.</p>"}</div></div>`;
 }

@@ -16,6 +16,7 @@ import {
   postEhCollab
 } from "../utils/autores.js";
 import { notificarPublicacao } from "../services/pushService.js";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 function formatarData(data) {
   if (!data) {
     return "Sem data";
@@ -307,6 +308,12 @@ export async function renderListarMaterias(
     if (onReload) {
       ativarMudancaStatus(usuarioAtual, onReload);
     }
+    ativarBuscaPorTitulo({
+      inputId: "buscaMateriasAdmin",
+      containerId: "listaMateriasAdmin",
+      cardSelector: ".materia-card-admin",
+      resultadoId: "resultadoBuscaMateriasAdmin"
+    });
   }, 50);
 
   return `
@@ -324,7 +331,12 @@ export async function renderListarMaterias(
 
       </div>
 
-      <div class="materias-admin-grid">
+      <div class="admin-list-search">
+        <input id="buscaMateriasAdmin" type="search" placeholder="Buscar por título...">
+      </div>
+      <p id="resultadoBuscaMateriasAdmin" class="admin-search-result"></p>
+
+      <div class="materias-admin-grid" id="listaMateriasAdmin">
 
         ${
           lista.length

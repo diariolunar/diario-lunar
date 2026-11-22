@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/layout.css">
   <link rel="stylesheet" href="/assets/css/components.css">
-  <link rel="stylesheet" href="/assets/css/public.css">
+  <link rel="stylesheet" href="/assets/css/public.css?v=4">
 </head>
 
 <body>
@@ -36,6 +36,11 @@
         Ouça histórias, leituras e produções em áudio da comunidade Lunar.
       </p>
 
+      <div class="materias-filtros midia-busca">
+        <input id="buscaAudiobooks" type="search" placeholder="Buscar por título...">
+      </div>
+      <p id="resultadoBuscaAudiobooks" class="resultado-busca"></p>
+
       <div
         id="audiobooks"
         style="margin-top: 35px;"
@@ -47,7 +52,7 @@
 
   <script
     type="module"
-    src="/assets/js/pages/audiobooks.js"
+    src="/assets/js/pages/audiobooks.js?v=2"
   ></script>
 
 </body>

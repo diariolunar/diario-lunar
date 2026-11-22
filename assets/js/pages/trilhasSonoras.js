@@ -7,6 +7,7 @@ import {
 
 import { renderNavbar } from "../components/navbar.js";
 import { renderFooter } from "../components/footer.js";
+import { ativarBuscaPorTitulo } from "../utils/buscaListagem.js";
 
 document.getElementById("navbar").innerHTML = renderNavbar();
 document.getElementById("footer").innerHTML = renderFooter();
@@ -245,6 +246,14 @@ async function carregarTrilhasSonoras() {
 
       </style>
     `;
+
+    ativarBuscaPorTitulo({
+      inputId: "buscaTrilhas",
+      containerId: "trilhasSonoras",
+      cardSelector: ".trilha-card",
+      tituloSelector: ".trilha-title",
+      resultadoId: "resultadoBuscaTrilhas"
+    });
 
   } catch (error) {
     console.error(error);

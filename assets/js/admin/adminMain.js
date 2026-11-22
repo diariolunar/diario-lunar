@@ -1,7 +1,7 @@
 ﻿import { renderSidebar } from "./sidebar.js";
 import { renderDashboard } from "./dashboard.js";
 import { renderNovaMateria } from "./novaMateria.js?v=5";
-import { renderListarMaterias } from "./listarMaterias.js";
+import { renderListarMaterias } from "./listarMaterias.js?v=2";
 import { renderCadastrarAdm } from "./cadastrarAdm.js";
 import { renderGerenciarAdms } from "./gerenciarAdms.js?v=2";
 import { renderComentariosAdmin } from "./comentariosAdmin.js?v=3";
@@ -16,9 +16,9 @@ import {
   buscarAudiobook,
   renderFormularioAudiobook,
   renderListarAudiobooks
-} from "./audiobooksAdmin.js?v=2";
-import { buscarTrilhaSonora, renderFormularioTrilhaSonora, renderListarTrilhasSonoras } from "./trilhasSonorasAdmin.js?v=2";
-import { buscarBooktrailer, renderFormularioBooktrailer, renderListarBooktrailers } from "./booktrailersAdmin.js?v=3";
+} from "./audiobooksAdmin.js?v=3";
+import { buscarTrilhaSonora, renderFormularioTrilhaSonora, renderListarTrilhasSonoras } from "./trilhasSonorasAdmin.js?v=3";
+import { buscarBooktrailer, renderFormularioBooktrailer, renderListarBooktrailers } from "./booktrailersAdmin.js?v=4";
 
 import {
   buscarPost,
