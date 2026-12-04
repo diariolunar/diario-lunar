@@ -1,6 +1,6 @@
 ﻿import { renderSidebar } from "./sidebar.js";
 import { renderDashboard } from "./dashboard.js";
-import { renderNovaMateria } from "./novaMateria.js?v=5";
+import { renderNovaMateria } from "./novaMateria.js?v=6";
 import { renderListarMaterias } from "./listarMaterias.js?v=2";
 import { renderCadastrarAdm } from "./cadastrarAdm.js";
 import { renderGerenciarAdms } from "./gerenciarAdms.js?v=2";

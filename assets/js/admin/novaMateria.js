@@ -16,6 +16,7 @@ import {
 } from "../utils/upload.js";
 
 import {
+  isSuperAdmin,
   podePublicarDireto
 } from "./auth/permissions.js";
 
@@ -172,6 +173,7 @@ function dadosRascunhoAutomatico() {
     hora: document.getElementById("horaMateria")?.value || "",
     destaque: document.getElementById("destaqueMateria")?.checked === true,
     collab: document.getElementById("collabMateria")?.checked === true,
+    autorPrincipal: document.getElementById("autorPrincipalMateria")?.value || "",
     reporteres: [...document.querySelectorAll("[data-reporter-collab]:checked")]
       .map((input) => input.dataset.reporterUser || ""),
     conteudo: getConteudoEditor(),
@@ -213,6 +215,8 @@ function aplicarRascunhoAutomatico(dados) {
   atribuir("categoriaMateria", dados.categoria);
   atribuir("dataMateria", dados.data);
   atribuir("horaMateria", dados.hora);
+  atribuir("autorPrincipalMateria", dados.autorPrincipal);
+  document.getElementById("autorPrincipalMateria")?.dispatchEvent(new Event("change"));
   document.getElementById("destaqueMateria").checked = dados.destaque === true;
   document.getElementById("collabMateria").checked = dados.collab === true;
   document.getElementById("collabMateria").dispatchEvent(new Event("change"));
@@ -335,6 +339,37 @@ function iniciarSeletorCollab() {
     });
 
   atualizarEstado();
+}
+
+function iniciarSeletorAutoria() {
+  const seletor = document.getElementById("autorPrincipalMateria");
+
+  if (!seletor) return;
+
+  seletor.onchange = () => {
+    const reporter = reporteresDisponiveis.find(
+      (item) => item.user.toLowerCase() === seletor.value.toLowerCase()
+    );
+
+    if (!reporter) return;
+
+    autorPadraoMateria = {
+      id: reporter.id || "",
+      user: reporter.user
+    };
+    atualizarResumoAutores();
+  };
+}
+
+function renderOpcoesAutorPrincipal(autorSelecionado) {
+  return reporteresDisponiveis.map((reporter) => `
+    <option
+      value="${escaparHtml(reporter.user)}"
+      ${reporter.user.toLowerCase() === autorSelecionado.toLowerCase() ? "selected" : ""}
+    >
+      ${escaparHtml(reporter.nome || reporter.user)} (@${escaparHtml(reporter.user)})
+    </option>
+  `).join("");
 }
 
 function renderReporteresCollab(autoresSelecionados) {
@@ -895,6 +930,7 @@ export async function renderNovaMateria(usuario, postExistente = null) {
   const modoEdicao = !!postExistente;
   const historicoHtml = await carregarHistorico();
   const usuarioPodePublicarDireto = podePublicarDireto(usuario);
+  const usuarioEhSuperadmin = isSuperAdmin(usuario);
   const collabInicial = postEhCollab(postExistente || {});
   const dataInicial = postExistente?.data || new Date();
 
@@ -906,6 +942,7 @@ export async function renderNovaMateria(usuario, postExistente = null) {
     iniciarUploadCapa();
     iniciarCropBotoes();
     iniciarBotoesSalvar(usuario);
+    iniciarSeletorAutoria();
     iniciarSeletorCollab();
     iniciarRascunhoAutomatico(usuario, postExistente);
   }, 100);
@@ -1016,6 +1053,19 @@ export async function renderNovaMateria(usuario, postExistente = null) {
       </div>
 
       <div class="form-grid">
+        ${
+          usuarioEhSuperadmin
+            ? `
+              <div class="form-group">
+                <label>Autor principal</label>
+                <select id="autorPrincipalMateria">
+                  ${renderOpcoesAutorPrincipal(autorPadraoUser)}
+                </select>
+              </div>
+            `
+            : ""
+        }
+
         <div class="form-group">
           <label>Autoria</label>
 
